@@ -43,7 +43,7 @@ namespace WarehouseInventory
     public interface IInventoryManager
     {
         void AddItems(Product product);
-        int filterByType(string type);
+        int FilterByType(string type);
         void CheckQuantity();
         void GetTypes();
         bool ValidateUserChoice(string type);
@@ -62,7 +62,7 @@ namespace WarehouseInventory
 
         
 
-        public int filterByType(string type) => products.Count(p => p.Type.Trim().ToUpper() == type.Trim().ToUpper());
+        public int FilterByType(string type) => products.Count(p => p.Type.Trim().ToUpper() == type.Trim().ToUpper());
 
         public void GetTypes()
         {
@@ -119,7 +119,7 @@ namespace WarehouseInventory
                 string? userChoice = Console.ReadLine();
                 if (inv.ValidateUserChoice(userChoice))
                 {
-                    Console.WriteLine($"Number of products of {userChoice}: {inv.filterByType(userChoice)}");
+                    Console.WriteLine($"Number of products of {userChoice}: {inv.FilterByType(userChoice)}");
                     break;
                 }
                 else
@@ -129,8 +129,7 @@ namespace WarehouseInventory
             }
             
             
-
-            
+                       
             inv.CheckQuantity();
         }
     }
