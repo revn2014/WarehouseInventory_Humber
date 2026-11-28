@@ -39,11 +39,14 @@ namespace WarehouseInventory
     //    }
     //}
 
+    //Using an interface to enforce certain behavior like being able to add items and check qunatity.
     public interface IInventoryManager
     {
         void AddItems(Product product);
         int filterByType(string type);
         void CheckQuantity();
+        void GetTypes();
+        bool ValidateUserChoice(string type);
     }
     public class InventoryManager: IInventoryManager
     {
@@ -59,9 +62,20 @@ namespace WarehouseInventory
 
         
 
-        public int filterByType(string type) => products.Count(p => p.Type == type);
+        public int filterByType(string type) => products.Count(p => p.Type.Trim().ToUpper() == type.Trim().ToUpper());
 
-        
+        public void GetTypes()
+        {
+            var uniqueTypes = products
+                .Select(p => p.Type)
+                .Distinct();
+
+            foreach (var type in uniqueTypes) 
+            {
+                Console.Write($"{type} ");
+
+            }
+        }
 
         public void CheckQuantity()
         {
@@ -72,6 +86,15 @@ namespace WarehouseInventory
                     Console.WriteLine($"Low!!!: {product.Name} quantity is {product.Quantity}");
                 }
             }
+        }
+
+        public bool ValidateUserChoice(string type)
+        {
+            if(string.IsNullOrWhiteSpace(type) || !products.Any(p => p.Type.Trim().ToUpper() == type.Trim().ToUpper()))
+            {
+                return false;
+            }
+            return true;
         }
     } 
     
@@ -84,8 +107,29 @@ namespace WarehouseInventory
             inv.AddItems(new Product {Name= "Milk",Type= "Food", Price= 5.0m, Quantity = 8 });
             inv.AddItems(new Product { Name = "Laptop", Type = "Elec", Price = 900.0m, Quantity = 2 });
             inv.AddItems(new Product { Name = "Mouse", Type = "Elec", Price = 20.0m, Quantity = 40 });
+
+            Console.WriteLine("Please select a type to check the number of different types of product.");
+            Console.Write($"Please select from: ");
+            inv.GetTypes();
+
             
-            Console.WriteLine($"Number of products of Elec: {inv.filterByType("Elec")}");
+            
+            while(true)
+            {
+                string? userChoice = Console.ReadLine();
+                if (inv.ValidateUserChoice(userChoice))
+                {
+                    Console.WriteLine($"Number of products of {userChoice}: {inv.filterByType(userChoice)}");
+                    break;
+                }
+                else
+                {
+                    Console.WriteLine("Choose a valid type.");
+                }
+            }
+            
+            
+
             
             inv.CheckQuantity();
         }
